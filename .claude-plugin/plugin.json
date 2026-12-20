@@ -1,0 +1,10 @@
+{
+  "name": "job",
+  "description": "A job-search desk over a personal knowledge vault: sweep mail, LinkedIn and calendar into the record (sweep), read a lead's fit (fit), draft and send replies on approval (reply), and book calls on your own calendar (schedule).",
+  "author": {
+    "name": "Mike Beaumier",
+    "url": "https://github.com/Jollyhrothgar"
+  },
+  "repository": "https://github.com/Jollyhrothgar/job-plugin",
+  "license": "MIT"
+}
