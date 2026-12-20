@@ -27,7 +27,7 @@ check it landed, and record it.
 - Calendar events go on the user's own calendar only, with no guests.
 - Facts about the user's work come only from their CV or resumes they sent.
 - Private sources (coaching, health, family, finances, opinions of people) never go into a message.
-- Opening a LinkedIn thread marks it read, so each sweep lists the threads it opened.
+- Opening a LinkedIn thread marks it read. That's fine as long as every thread opened ends up in the record (a Status bullet, a Leads row or a Desk line), so nothing read gets lost.
 
 Approval is per message. "Send the replies" covers the drafts the user has
 seen in this conversation, as they saw them; a draft changed after that needs

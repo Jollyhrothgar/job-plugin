@@ -27,7 +27,7 @@ calendar, in one vault write, and tell the user what needs them.
 - Calendar events go on the user's own calendar only, with no guests.
 - Facts about the user's work come only from their CV or resumes they sent.
 - Private sources (coaching, health, family, finances, opinions of people) never go into a message.
-- Opening a LinkedIn thread marks it read, so each sweep lists the threads it opened.
+- Opening a LinkedIn thread marks it read. That's fine as long as every thread opened ends up in the record (a Status bullet, a Leads row or a Desk line), so nothing read gets lost.
 
 A sweep reads and records. It may draft (through `job:reply`, step 6), but it
 never sends, accepts an invite, or replies to a scheduler.
@@ -118,19 +118,21 @@ user.
 
 1. `tabs_context_mcp`, then `tabs_create_mcp` for a fresh tab, and
    `navigate` it to `https://www.linkedin.com/messaging/`.
-2. Read the conversation list without opening anything. Reading the list does
-   not mark a thread read:
+2. **The page opens the newest conversation on load, which marks it read.**
+   Treat that thread as opened: note whose it is (the URL changes to
+   `/messaging/thread/...` and the open thread's header names the person) and
+   read it in step 4 like any other.
+3. Read the conversation list:
    ```js
-   [...document.querySelectorAll('.msg-conversation-listitem')].slice(0, 25).map(li => li.innerText.replace(/\s+/g, ' ').slice(0, 160))
+   [...document.querySelectorAll('li[class*="conversation-listitem"]')].slice(0, 25).map(li => li.innerText.replace(/\s+/g, ' ').slice(0, 160))
    ```
    Each entry shows the name, the time or date of the last message, and a
    snippet. If the selector finds nothing, LinkedIn has changed its markup:
    use `find` or `read_page` on the list instead.
-3. Pick the threads whose last message is after `last_sweep`. Open only
-   those: click the entry (`computer` left_click, or `find` for the name and
-   click its ref).
-4. Read the open thread from `.msg-s-message-list`. JavaScript output is cut
-   off near 1,000 characters, so read the length first and then in chunks:
+4. Open and read every thread whose last message is after `last_sweep` (click
+   the entry, or `find` the name and click its ref). Read the open thread from
+   `.msg-s-message-list`. JavaScript output is cut off near 1,000 characters,
+   so read the length first and then in chunks:
    ```js
    document.querySelector('.msg-s-message-list').innerText.length
    ```
@@ -140,9 +142,11 @@ user.
    Repeat with `slice(900, 1800)`, `slice(1800, 2700)` and so on until the end.
    Older messages load only when the list is scrolled up; scroll it if the
    thread starts mid-conversation and the earlier part matters.
-5. Keep a list of every thread you opened, by person's name. It goes on the
-   Desk (format below) and in the report, because the user has not seen those
-   messages even though LinkedIn now shows them as read.
+5. **Every thread opened must land in the record.** Marking a thread read is
+   fine; losing track of it is not. Each opened thread with a message from
+   someone else becomes a Status bullet, a Leads row, or a line under Replies
+   owed, even if it turns out to be noise (then say so in the report). Keep a
+   list of the threads opened, by person's name, for the Desk and the report.
 
 ### 4. Calendar
 
@@ -227,7 +231,7 @@ Tell the user, in this order:
 1. what needs them: replies owed, drafts waiting for their OK (and where each
    one sits), leads waiting for their call, follow-ups due;
 2. what changed: one line per job that moved or got news;
-3. the LinkedIn threads this sweep opened (now marked read);
+3. the LinkedIn threads this sweep opened (now marked read), each with where it landed in the record;
 4. how many items were noise, and anything skipped (LinkedIn down, a thread
    that wouldn't load).
 
@@ -287,7 +291,7 @@ Swept 2027-01-05, 7:30 am PT: Gmail, LinkedIn, Calendar.
 
 ### Threads this sweep opened
 
-LinkedIn, now marked read: Jordan Rivera, Casey Lin.
+LinkedIn, now marked read: Jordan Rivera (Leads), Casey Lin (Replies owed).
 ```
 
 ### Leads
@@ -324,7 +328,7 @@ after sending unless the user has set another default in the record.
   event already in the note.
 - `last_sweep` moved forward to the time this sweep started, and only if the
   publish succeeded.
-- The Desk lists every LinkedIn thread this sweep opened.
+- Every LinkedIn thread this sweep opened, including the one the page opened on load, is in the record and listed on the Desk.
 - No draft was sent, no invite answered, no form submitted.
 - The publish listed exactly the paths that changed.
 

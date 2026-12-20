@@ -26,7 +26,7 @@ bookkeeping when they decide.
 - Calendar events go on the user's own calendar only, with no guests.
 - Facts about the user's work come only from their CV or resumes they sent.
 - Private sources (coaching, health, family, finances, opinions of people) never go into a message.
-- Opening a LinkedIn thread marks it read, so each sweep lists the threads it opened.
+- Opening a LinkedIn thread marks it read. That's fine as long as every thread opened ends up in the record (a Status bullet, a Leads row or a Desk line), so nothing read gets lost.
 
 A fit read informs. It never decides whether the user applies, and it never
 fills the "Call" column.
