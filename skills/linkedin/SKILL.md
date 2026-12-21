@@ -107,8 +107,9 @@ returns to the full inbox. Search finds threads past the first 20.
 ### 4. Open the threads that matter
 
 Open only what's needed: unread threads, threads with a message after
-`last_sweep` (from `Job Search Status.md`'s frontmatter), and any thread the
-user asked about. Several at once in one `browser_evaluate`:
+`last_linkedin_sweep` (from `Job Search Status.md`'s frontmatter; if it's
+missing, use `last_sweep`), and any thread the user asked about. Note the
+time now, before opening anything: it becomes the new `last_linkedin_sweep`. Several at once in one `browser_evaluate`:
 
 ```js
 async () => {
@@ -165,7 +166,11 @@ bin/vault-write publish "$local_token" -m "vault: LinkedIn <YYYY-MM-DD>" -- <eve
   other side's words quoted verbatim;
 - every opened thread is named in the Desk's "Threads this sweep opened";
 - times in PT;
-- leave `last_sweep` alone: only a full sweep moves it.
+- frontmatter `last_linkedin_sweep` moved to the time noted in step 4, as
+  ISO 8601 local time with its offset, and only if the publish succeeds.
+  Leave `last_sweep` alone: it also marks where Gmail and Calendar were read
+  up to, so moving it on a LinkedIn-only run would make the next sweep skip
+  email.
 
 If `publish` exits 3, stop and report the PR and worktree.
 

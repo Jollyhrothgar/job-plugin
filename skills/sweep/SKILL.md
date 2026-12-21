@@ -108,7 +108,8 @@ Use the Gmail connector.
 
 Run `job:linkedin` steps 1 to 4: check the Paseo browser and the sign-in,
 read the inbox list, and open every thread whose last message is after
-`last_sweep` or that shows as unread. It hands back each thread's text and
+`last_linkedin_sweep` (or `last_sweep`, if that's missing) or that shows as
+unread. It hands back each thread's text and
 the list of threads it opened, including the one the messaging page opens on
 load. Close its tab (`job:linkedin` step 7); sort the threads in step 5 and
 write them in step 7 with everything else.
@@ -180,7 +181,8 @@ Edit only under the printed `vault=` path:
 
 - each company `Status.md` that has a new event (format below);
 - `Job Search Status.md`:
-  - frontmatter `last_sweep` (the time noted before reading);
+  - frontmatter `last_sweep` (the time noted before reading), and
+    `last_linkedin_sweep` to the same time if step 3 ran;
   - the opening paragraph's "Last updated" date and its sources;
   - the counts line (`**Live N · Waiting N · ...**`);
   - the Desk, rewritten in full;
