@@ -11,6 +11,7 @@ user's OK on that message.
 | `/job:fit` | Give a quick fit read on one lead or posting |
 | `/job:reply` | Draft a reply, and send it once the user approves that message |
 | `/job:schedule` | Find open slots, offer them, and log a confirmed time on the user's own calendar |
+| `/job:linkedin` | Read and sort LinkedIn messages through the Paseo browser, and send one on the user's OK |
 
 The design is in [`docs/specs/2026-12-20-job-desk.md`](docs/specs/2026-12-20-job-desk.md).
 
@@ -35,8 +36,11 @@ private.
 - **The resume repository** at `~/workspace/resume/main` and its `/resume`
   command. This plugin never builds a resume; it hands a posting to `/resume`
   and reads back the run's `report.md` and `resume.pdf`.
-- **Connectors:** Gmail and Google Calendar, and Claude in Chrome signed in to
-  LinkedIn. Without Chrome, `sweep` skips LinkedIn and says so.
+- **Connectors:** Gmail and Google Calendar. For LinkedIn, the Paseo desktop
+  app running with its browser tools on and its browser signed in to
+  LinkedIn (Claude in Chrome works as a fallback). Without either, `sweep`
+  skips LinkedIn and says so. Unattended scheduled use of the Paseo browser
+  is unverified.
 
 ## Limits every skill keeps
 

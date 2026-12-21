@@ -6,7 +6,7 @@ description: >-
   one, and puts the draft where the user can approve it: email as a Gmail
   draft on the thread, LinkedIn quoted in full on the Desk of Job Search
   Status. On the user's OK for that message it sends (email through the Gmail
-  connector, LinkedIn through Claude in Chrome), verifies the send, records it
+  connector, LinkedIn through `job:linkedin`), verifies the send, records it
   in the company Status note and sets a nudge-by date. Use when the user says
   "/job:reply", "draft a reply to <person>", "answer <recruiter>", "send it",
   "reply to the LinkedIn people", "follow up with <person>", or when
@@ -48,8 +48,8 @@ run drafts and stops at step 6.
 - Gmail: `get_thread` with `messageFormat: PLAIN_TEXT`. Note the last
   message's `id` and copy the sender's address from it (search results drop
   dots before the `@`).
-- LinkedIn: open the conversation as in `job:sweep` step 3 and read
-  `.msg-s-message-list` in 900-character chunks.
+- LinkedIn: open and read the conversation with `job:linkedin` (steps 1, 2
+  and 4); it lists the thread as opened so it lands in the record.
 - The company's `Status.md` and the job's row in `Job Search Status.md`, so
   the reply matches what was already said and offered.
 
@@ -111,8 +111,10 @@ cp ~/workspace/resume/main/out/<run>/resume.pdf "$S/<First Last> Resume.pdf"
 shasum -a 256 "$S/<First Last> Resume.pdf"
 ```
 
-If the session has its own scratchpad folder, use it instead: the browser
-upload and the Gmail attachment can read only paths the session may read.
+If the session has its own scratchpad folder, use it instead: the Gmail
+attachment can read only paths the session may read. For LinkedIn, the Paseo
+browser uploads only files inside the agent's workspace, so put the copy
+there, under a gitignored folder (`job:linkedin` step 6).
 
 ### 6. Draft
 
@@ -146,35 +148,10 @@ their OK on that message. A scheduled run stops here.
 
 #### LinkedIn
 
-Use Claude in Chrome (`tabs_context_mcp`, `navigate`, `find`, `read_page`,
-`computer`, `file_upload`, `javascript_tool`).
-
-1. Open `https://www.linkedin.com/messaging/` and open the person's
-   conversation. Check the name at the top of the thread is the right person.
-2. **Attach the PDF first.** Use `file_upload` on the hidden file input that
-   sits next to the "Attach a file" button, not the image input beside "Attach
-   an image". Find it with `find` ("Attach a file" / file input) or
-   `read_page`; the right input does not restrict `accept` to images. Pass the
-   copy from step 5 (`<First Last> Resume.pdf`) in `paths`. Never click the
-   button itself: that opens a native file picker the browser tools can't
-   see. Wait until the attachment chip shows the file name.
-3. **Type the message as one paragraph.** Click the message box
-   (`.msg-form__contenteditable`) and type the approved text with no line
-   breaks: Enter sends. If the approved text has paragraphs, join them with
-   a space.
-4. **Screenshot before sending.** Check the recipient, the full text, and the
-   attachment chip. If anything differs from what the user approved, stop.
-5. Click **Send**.
-6. Replying to an InMail can pop a **"Share your contact info?"** dialog.
-   Click **"No, don't share"** unless the user said otherwise; the resume
-   already carries the contact details.
-7. **Verify** by reading the thread's last message:
-   ```js
-   (() => { const items = document.querySelectorAll('.msg-s-message-list .msg-s-event-listitem'); return items[items.length - 1]?.innerText.slice(0, 900); })()
-   ```
-   It must be from the user, match the approved text, and show the PDF's
-   name. If the selector finds nothing, read the end of `.msg-s-message-list`
-   text instead. If the message isn't there, say so; never send twice.
+Send with `job:linkedin` step 6: it attaches the PDF from step 5, types the
+approved text, checks it before Send, declines "Share your contact info?" on
+an InMail, and verifies the message by reading the thread back. If it can't
+verify, say so; never send twice.
 
 ### 8. Record
 

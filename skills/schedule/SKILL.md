@@ -40,8 +40,8 @@ that response, like any message.
 
 ### 1. Read the request and the record
 
-Read the thread (`get_thread`, or the LinkedIn thread as in `job:sweep`
-step 3) and the company's `Status.md`. Note what the user has already
+Read the thread (`get_thread`, or the LinkedIn thread through
+`job:linkedin`) and the company's `Status.md`. Note what the user has already
 offered on this thread, and how they usually offer times in the record
 ("Tue 01-06 or Wed 01-07, 9 am–4 pm PT"): their hours and their phrasing are
 the model.

@@ -106,47 +106,23 @@ Use the Gmail connector.
 
 ### 3. LinkedIn
 
-Use Claude in Chrome. Load its tools in one ToolSearch call:
-`tabs_context_mcp`, `tabs_create_mcp`, `navigate`, `javascript_tool`, `find`,
-`read_page`, `computer`.
+Run `job:linkedin` steps 1 to 4: check the Paseo browser and the sign-in,
+read the inbox list, and open every thread whose last message is after
+`last_sweep` or that shows as unread. It hands back each thread's text and
+the list of threads it opened, including the one the messaging page opens on
+load. Close its tab (`job:linkedin` step 7); sort the threads in step 5 and
+write them in step 7 with everything else.
 
-If Chrome is not connected, or LinkedIn shows a sign-in page, skip this step.
-Put "LinkedIn skipped: <reason>" as the first line of the Desk, and list any
-LinkedIn notification emails from step 2 under "Replies owed" as "unread on
-LinkedIn, not logged" so the next sweep picks them up. Never sign in for the
-user.
+If `job:linkedin` stops (no browser host, or LinkedIn shows a sign-in page),
+skip this step. Put "LinkedIn skipped: <reason>" as the first line of the
+Desk, and list any LinkedIn notification emails from step 2 under "Replies
+owed" as "unread on LinkedIn, not logged" so the next sweep picks them up.
+Never sign in for the user.
 
-1. `tabs_context_mcp`, then `tabs_create_mcp` for a fresh tab, and
-   `navigate` it to `https://www.linkedin.com/messaging/`.
-2. **The page opens the newest conversation on load, which marks it read.**
-   Treat that thread as opened: note whose it is (the URL changes to
-   `/messaging/thread/...` and the open thread's header names the person) and
-   read it in step 4 like any other.
-3. Read the conversation list:
-   ```js
-   [...document.querySelectorAll('li[class*="conversation-listitem"]')].slice(0, 25).map(li => li.innerText.replace(/\s+/g, ' ').slice(0, 160))
-   ```
-   Each entry shows the name, the time or date of the last message, and a
-   snippet. If the selector finds nothing, LinkedIn has changed its markup:
-   use `find` or `read_page` on the list instead.
-4. Open and read every thread whose last message is after `last_sweep` (click
-   the entry, or `find` the name and click its ref). Read the open thread from
-   `.msg-s-message-list`. JavaScript output is cut off near 1,000 characters,
-   so read the length first and then in chunks:
-   ```js
-   document.querySelector('.msg-s-message-list').innerText.length
-   ```
-   ```js
-   document.querySelector('.msg-s-message-list').innerText.slice(0, 900)
-   ```
-   Repeat with `slice(900, 1800)`, `slice(1800, 2700)` and so on until the end.
-   Older messages load only when the list is scrolled up; scroll it if the
-   thread starts mid-conversation and the earlier part matters.
-5. **Every thread opened must land in the record.** Marking a thread read is
-   fine; losing track of it is not. Each opened thread with a message from
-   someone else becomes a Status bullet, a Leads row, or a line under Replies
-   owed, even if it turns out to be noise (then say so in the report). Keep a
-   list of the threads opened, by person's name, for the Desk and the report.
+**Every thread opened must land in the record.** Marking a thread read is
+fine; losing track of it is not. Each opened thread with a message from
+someone else becomes a Status bullet, a Leads row, or a line under Replies
+owed, even if it turns out to be noise (then say so in the report).
 
 ### 4. Calendar
 
