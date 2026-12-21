@@ -176,30 +176,40 @@ If `publish` exits 3, stop and report the PR and worktree.
 
 ### 6. Send, on the user's OK
 
-**Not yet tested end to end.** On the first real send, check every step
-closely and report what differed.
+Tested end to end on three sends (one with a PDF, two InMail replies).
 
 The text is the one the user approved for this exact message (on the Desk or
 in chat). Nothing else goes.
 
-1. Open the thread (step 4) and confirm the name at the top is the right
-   person.
+1. Open the thread (step 4; use the search box for older threads) and confirm
+   the name in `.msg-entity-lockup__entity-title` is the right person.
 2. **Attachment, if any.** `browser_upload` reads only files inside the
    agent's workspace, so copy the PDF there first under a gitignored path,
-   named `<First Last> Resume.pdf` (see `job:reply` step 5). `browser_snapshot`,
-   find the file input for "Attach a file" (not the image input), and
-   `browser_upload` with its ref and the copy's path. Never click the button:
-   it opens a native picker. If the snapshot shows no ref for the input,
-   stop and tell the user. `browser_wait` for the file name to show.
-3. `browser_type` the text into the message box ("Write a message…",
-   `.msg-form__contenteditable`) as one paragraph: a line break may send.
-4. Before sending, `browser_snapshot` and check the recipient, the full
-   text, and the attachment. Anything different from what was approved:
-   stop and show the user.
-5. `browser_click` Send. On an InMail reply, a "Share your contact info?"
-   dialog may appear: click "No, don't share".
-6. Verify: read the thread again (step 4) and confirm the last message is
-   from the user, matches the approved text, and shows the PDF. If it isn't
+   named `<First Last> Resume.pdf` (see `job:reply` step 5). The file input
+   is hidden, and `browser_snapshot` stops at 1,500 nodes, before it reaches
+   the message form. So in `browser_evaluate`: find the
+   `input[type=file]` whose `accept` includes `.pdf` (the other one is
+   `image/*` only), remove its `hidden` class, give it a visible style and an
+   `aria-label` you can spot, and set `display: none` on
+   `ul[class*="conversations-list"]`. Then `browser_snapshot` shows the input
+   (as a textbox with your label, `type=file`) and "Write a message…" with
+   refs. `browser_upload` with the input's ref and the copy's path. Never
+   click "Attach a file": it opens a native picker. Afterwards put the
+   list's display back and re-hide the input.
+3. Click the message box ("Write a message…", `.msg-form__contenteditable`):
+   `browser_click` its ref, or `focus()` and `click()` it in
+   `browser_evaluate`. Then `browser_type` the text with no ref, as one
+   paragraph: a line break may send.
+4. Before sending, read the form in `browser_evaluate`: the thread title,
+   `.msg-form__contenteditable` `innerText`, and the form's text, which shows
+   "<file name> <size> Attached" for an attachment. Anything different from
+   what was approved: stop and show the user.
+5. Send has no ref in the snapshot: in `browser_evaluate`, click the
+   `.msg-form` button whose text is exactly "Send". On an InMail reply,
+   wait about 3 s and click the button matching /No, don.t share/ if it
+   appears (it did on one of two InMail replies).
+6. Verify: the last `.msg-s-message-list .msg-s-event-listitem` must be from
+   the user, match the approved text, and show the PDF name. If it isn't
    there, say so; never send twice.
 7. Record it as `job:reply` step 8 does: a Status bullet with date and time,
    the Desk updated, and a nudge-by date (10 days unless the record sets
