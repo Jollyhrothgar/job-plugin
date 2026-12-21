@@ -86,11 +86,23 @@ Read the list with `browser_evaluate`:
 
 Each row gives the name, the time of the last message, and a preview.
 Unread is the text "N new notification"; LinkedIn's unread class doesn't
-work, so use the text. An InMail's preview starts "InMail •". Only the first
-15 to 20 rows load. For an older thread, `browser_snapshot`, `browser_type`
-the name into the "Search messages" box (`browser_keypress` Enter if the list
-doesn't filter), and read the list again; search finds threads past the
-first 20.
+work, so use the text. An InMail's preview starts "InMail •", and its
+subject can be misleading (a "Founder & Engineer" subject once held an
+unrelated role), so judge by the body.
+
+The list is virtualized: even the first 20 rows can come back with gaps. To
+cover a date range ("the last two weeks"), scroll the list container
+(`ul.msg-conversations-container__conversations-list`, or the first ancestor
+of a row that scrolls) 500 px at a time, about 0.7 s apart, collecting every
+row's text into a `Map` at each step, until the dates pass the start of the
+range.
+
+To find one thread, use the "Search messages" box (`#search-conversations`).
+Setting its value from `browser_evaluate` doesn't trigger the search. Instead,
+clear and focus it in `browser_evaluate` (set the value to "", dispatch
+`input`, call `focus()`), then `browser_type` the name and `browser_keypress`
+Enter, wait about 3 s, and read the list again. The "Cancel Search" button
+returns to the full inbox. Search finds threads past the first 20.
 
 ### 4. Open the threads that matter
 
@@ -117,7 +129,8 @@ async () => {
 }
 ```
 
-Match on `includes(name)`, not `startsWith`. If `ok` is false, the wrong
+`browser_evaluate` times out after 15 s, so open at most two or three
+threads per call. Match on `includes(name)`, not `startsWith`. If `ok` is false, the wrong
 thread may be open: check before using the text. The text has day headers
 (TODAY, SUNDAY, DEC 14), lines like "<Name> sent the following message at
 6:08 AM", the sender's headline and degree, and attachments ("Resume.pdf
